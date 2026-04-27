@@ -50,7 +50,7 @@ uuid = { version = "1", features = ["v4"] }
 tower = "0.5"
 tonic-health = "0.12"
 async-trait = "0.1"
-prometheus = "0.13"
+prometheus = "0.14"
 hyper = { version = "1", features = ["server", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
 http-body-util = "0.1"
