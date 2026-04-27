@@ -23,7 +23,7 @@ chrono = { version = "0.4", features = ["serde"] }
 dotenvy = "0.15"
 ulid = "1"
 tracing = "0.1"
-tracing-subscriber = { version = "=0.3.19", features = ["env-filter", "json"] }
+tracing-subscriber = { version = "=0.3.23", features = ["env-filter", "json"] }
 futures-util = "0.3"
 
 # Auth
