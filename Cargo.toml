@@ -68,7 +68,7 @@ otel = ["opentelemetry", "opentelemetry_sdk", "opentelemetry-otlp", "tracing-ope
 redis = ["dep:redis"]
 
 [build-dependencies]
-tonic-build = "0.12"
+tonic-build = "0.14"
 
 [profile.release]
 opt-level = 3
