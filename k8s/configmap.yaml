@@ -1,0 +1,22 @@
+# ── ConfigMap (non-secret configuration) ────────────────────────
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: server-config
+  namespace: micro-pos
+  labels:
+    app.kubernetes.io/name: server
+    app.kubernetes.io/part-of: micro-pos
+data:
+  ENVIRONMENT: "production"
+  RUST_LOG: "info"
+  RUST_LOG_JSON: "1"
+  GRPC_HOST: "0.0.0.0"
+  GRPC_PORT: "50050"
+  METRICS_PORT: "9090"
+  WS_PORT: "9091"
+  EMAIL_FROM_NAME: "Micro POS"
+  PLASGATE_SENDER: "MicroPOS"
+  BAKONG_MERCHANT_CITY: "PhnomPenh"
+  KHR_EXCHANGE_RATE: "4100"
+  OTEL_SERVICE_NAME: "micro-pos-server"

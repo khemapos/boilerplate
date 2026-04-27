@@ -1,0 +1,106 @@
+# ── Deployment ──────────────────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: server
+  namespace: micro-pos
+  labels:
+    app.kubernetes.io/name: server
+    app.kubernetes.io/part-of: micro-pos
+    app.kubernetes.io/component: api
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: server
+        app.kubernetes.io/part-of: micro-pos
+        app.kubernetes.io/component: api
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: server
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+
+      containers:
+        - name: server
+          image: ghcr.io/sino/rust_boilerplate:latest
+          imagePullPolicy: Always
+
+          ports:
+            - name: grpc
+              containerPort: 50050
+              protocol: TCP
+            - name: metrics
+              containerPort: 9090
+              protocol: TCP
+            - name: websocket
+              containerPort: 9091
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: server-config
+            - secretRef:
+                name: server-secrets
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+
+          # ── Health Probes ──────────────────────────────────────
+          # gRPC native health check (grpc.health.v1)
+          startupProbe:
+            grpc:
+              port: 50050
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 10
+
+          readinessProbe:
+            grpc:
+              port: 50050
+            periodSeconds: 10
+            failureThreshold: 3
+
+          livenessProbe:
+            grpc:
+              port: 50050
+            periodSeconds: 30
+            failureThreshold: 3
+
+          # ── Security ───────────────────────────────────────────
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+      # ── Pod Topology ─────────────────────────────────────────
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: server

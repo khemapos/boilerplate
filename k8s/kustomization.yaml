@@ -1,0 +1,26 @@
+# ── Kustomization ───────────────────────────────────────────────
+# Deploy: kubectl apply -k k8s/
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: micro-pos
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secret.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - hpa.yaml
+  - extras.yaml
+
+commonLabels:
+  app.kubernetes.io/managed-by: kustomize
+  app.kubernetes.io/version: "0.1.0"
+
+# Override image tag via kustomize:
+# kustomize edit set image ghcr.io/sino/rust_boilerplate:sha-abc123
+images:
+  - name: ghcr.io/sino/rust_boilerplate
+    newTag: latest

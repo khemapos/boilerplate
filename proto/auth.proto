@@ -1,0 +1,472 @@
+syntax = "proto3";
+
+package auth;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+// ============================================================================
+// Auth Service
+// ============================================================================
+
+service AuthService {
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc RegisterWithPhone(RegisterWithPhoneRequest) returns (RegisterWithPhoneResponse);
+  rpc VerifyRegisterOTP(VerifyRegisterOTPRequest) returns (VerifyRegisterOTPResponse);
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+  rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
+  rpc GetProfile(GetProfileRequest) returns (GetProfileResponse);
+  rpc UpdateProfile(UpdateProfileRequest) returns (UpdateProfileResponse);
+  rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
+  rpc DeleteAccount(DeleteAccountRequest) returns (DeleteAccountResponse);
+  rpc ListSessions(ListSessionsRequest) returns (ListSessionsResponse);
+  rpc RevokeSession(RevokeSessionRequest) returns (RevokeSessionResponse);
+  rpc RevokeAllSessions(RevokeAllSessionsRequest) returns (RevokeAllSessionsResponse);
+  rpc VerifyEmail(VerifyEmailRequest) returns (VerifyEmailResponse);
+  rpc ResendVerification(ResendVerificationRequest) returns (ResendVerificationResponse);
+  rpc ForgotPassword(ForgotPasswordRequest) returns (ForgotPasswordResponse);
+  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse);
+  rpc Setup2FA(Setup2FARequest) returns (Setup2FAResponse);
+  rpc Enable2FA(Enable2FARequest) returns (Enable2FAResponse);
+  rpc Disable2FA(Disable2FARequest) returns (Disable2FAResponse);
+  rpc Verify2FA(Verify2FARequest) returns (Verify2FAResponse);
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+  rpc BanUser(BanUserRequest) returns (BanUserResponse);
+  rpc ChangeUserRole(ChangeUserRoleRequest) returns (ChangeUserRoleResponse);
+  rpc SendPhoneOTP(SendPhoneOTPRequest) returns (SendPhoneOTPResponse);
+  rpc VerifyPhoneOTP(VerifyPhoneOTPRequest) returns (VerifyPhoneOTPResponse);
+  rpc LinkTelegram(LinkTelegramRequest) returns (LinkTelegramResponse);
+  rpc UnlinkTelegram(UnlinkTelegramRequest) returns (UnlinkTelegramResponse);
+  rpc SendTelegramOTP(SendTelegramOTPRequest) returns (SendTelegramOTPResponse);
+  rpc VerifyTelegramOTP(VerifyTelegramOTPRequest) returns (VerifyTelegramOTPResponse);
+  rpc GetWalletBalance(GetWalletBalanceRequest) returns (GetWalletBalanceResponse);
+  rpc GoogleOneTap(GoogleOneTapRequest) returns (LoginResponse);
+  rpc ListAuditLogs(ListAuditLogsRequest) returns (ListAuditLogsResponse);
+
+  // Health
+  rpc GetHealth(GetHealthRequest) returns (GetHealthResponse);
+}
+
+// ============================================================================
+// Messages
+// ============================================================================
+
+message UserProfile {
+  string id = 1;
+  string email = 2;
+  string username = 3;
+  string firstName = 4;
+  string lastName = 5;
+  string role = 6;
+  bool isActive = 7;
+  bool isVerified = 8;
+  google.protobuf.Timestamp createdAt = 9;
+  google.protobuf.Timestamp updatedAt = 10;
+  bool totpEnabled = 11;
+  string phone = 12;
+  bool isPhoneVerified = 13;
+}
+
+message TokenPair {
+  string accessToken = 1;
+  string refreshToken = 2;
+  int64 expiresIn = 3;
+}
+
+// ── Register ────────────────────────────────────────────────────────────────
+
+message RegisterRequest {
+  string email = 1 [(buf.validate.field).string.email = true];
+  string username = 2 [(buf.validate.field).string = {min_len: 3, max_len: 30, pattern: "^[a-zA-Z0-9_-]+$"}];
+  string password = 3 [(buf.validate.field).string.min_len = 8];
+  string firstName = 4 [(buf.validate.field).string.min_len = 1];
+  string lastName = 5;
+}
+
+message RegisterResponse {
+  UserProfile user = 1;
+  TokenPair tokens = 2;
+  string message = 3;
+}
+
+// ── Login ───────────────────────────────────────────────────────────────────
+
+message LoginRequest {
+  string identifier = 1 [(buf.validate.field).string.min_len = 1];
+  string password = 2 [(buf.validate.field).string.min_len = 1];
+}
+
+message LoginResponse {
+  UserProfile user = 1;
+  TokenPair tokens = 2;
+  string message = 3;
+}
+
+// ── Logout ──────────────────────────────────────────────────────────────────
+
+message LogoutRequest {
+  string refreshToken = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+message LogoutResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// ── Refresh Token ───────────────────────────────────────────────────────────
+
+message RefreshTokenRequest {
+  string refreshToken = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+message RefreshTokenResponse {
+  TokenPair tokens = 1;
+  string message = 2;
+}
+
+// ── Get Profile ─────────────────────────────────────────────────────────────
+
+message GetProfileRequest {
+  google.protobuf.FieldMask field_mask = 1;
+}
+
+message GetProfileResponse {
+  UserProfile user = 1;
+}
+
+// ── Update Profile ──────────────────────────────────────────────────────────
+
+message UpdateProfileRequest {
+  string firstName = 1;
+  string lastName = 2;
+  google.protobuf.FieldMask update_mask = 3;
+}
+
+message UpdateProfileResponse {
+  UserProfile user = 1;
+  string message = 2;
+}
+
+// ── Change Password ─────────────────────────────────────────────────────────
+
+message ChangePasswordRequest {
+  string currentPassword = 1 [(buf.validate.field).string.min_len = 1];
+  string newPassword = 2 [(buf.validate.field).string.min_len = 8];
+}
+
+message ChangePasswordResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// ── Delete Account ──────────────────────────────────────────────────────────
+
+message DeleteAccountRequest {
+  string password = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+message DeleteAccountResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// ── Session Management ──────────────────────────────────────────────────────
+
+message Session {
+  string id = 1;
+  string userAgent = 2;
+  string ipAddress = 3;
+  google.protobuf.Timestamp createdAt = 4;
+  google.protobuf.Timestamp expiresAt = 5;
+  bool isCurrent = 6;
+  google.protobuf.Struct deviceInfo = 7;
+}
+
+message ListSessionsRequest {}
+
+message ListSessionsResponse {
+  repeated Session sessions = 1;
+  int32 totalCount = 2;
+}
+
+message RevokeSessionRequest {
+  string sessionId = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+message RevokeSessionResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message RevokeAllSessionsRequest {
+  string currentRefreshToken = 1;
+}
+
+message RevokeAllSessionsResponse {
+  bool success = 1;
+  int32 revokedCount = 2;
+  string message = 3;
+}
+
+// ── Email Verification ──────────────────────────────────────────────────────
+
+message VerifyEmailRequest {
+  string token = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+message VerifyEmailResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message ResendVerificationRequest {
+  string email = 1 [(buf.validate.field).string.email = true];
+}
+
+message ResendVerificationResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// ── Password Reset ──────────────────────────────────────────────────────────
+
+message ForgotPasswordRequest {
+  string email = 1 [(buf.validate.field).string.email = true];
+}
+
+message ForgotPasswordResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message ResetPasswordRequest {
+  string token = 1 [(buf.validate.field).string.min_len = 1];
+  string newPassword = 2 [(buf.validate.field).string.min_len = 8];
+}
+
+message ResetPasswordResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// ── Two-Factor Authentication ───────────────────────────────────────────────
+
+message Setup2FARequest {}
+
+message Setup2FAResponse {
+  string secret = 1;
+  string qrCodeUrl = 2;
+  repeated string backupCodes = 3;
+}
+
+message Enable2FARequest {
+  string code = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+message Enable2FAResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message Disable2FARequest {
+  string password = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+message Disable2FAResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message Verify2FARequest {
+  string userId = 1 [(buf.validate.field).string.min_len = 1];
+  string code = 2 [(buf.validate.field).string.min_len = 1];
+}
+
+message Verify2FAResponse {
+  UserProfile user = 1;
+  TokenPair tokens = 2;
+  string message = 3;
+}
+
+// ── Phone Verification (SMS OTP) ────────────────────────────────────────────
+
+message SendPhoneOTPRequest {
+  string phone = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+message SendPhoneOTPResponse {
+  bool success = 1;
+  string message = 2;
+  string phone = 3;
+  google.protobuf.Duration expiresIn = 4;
+}
+
+message VerifyPhoneOTPRequest {
+  string phone = 1 [(buf.validate.field).string.min_len = 1];
+  string code = 2 [(buf.validate.field).string.min_len = 1];
+}
+
+message VerifyPhoneOTPResponse {
+  bool success = 1;
+  string message = 2;
+  bool isPhoneVerified = 3;
+}
+
+// ── Admin ───────────────────────────────────────────────────────────────────
+
+message ListUsersRequest {
+  int32 pageSize = 1 [(buf.validate.field).int32 = {gte: 0, lte: 100}];
+  string cursor = 2;  // opaque cursor (last user ID)
+  string search = 3;
+  google.protobuf.FieldMask field_mask = 4;
+}
+
+message ListUsersResponse {
+  repeated UserProfile users = 1;
+  int32 totalCount = 2;
+  string nextCursor = 3;
+  bool hasMore = 4;
+}
+
+message BanUserRequest {
+  string userId = 1 [(buf.validate.field).string.min_len = 1];
+  bool active = 2;
+}
+
+message BanUserResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message ChangeUserRoleRequest {
+  string userId = 1 [(buf.validate.field).string.min_len = 1];
+  string role = 2 [(buf.validate.field).string = {in: ["user", "admin", "super_admin"]}];
+}
+
+message ChangeUserRoleResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// ── Telegram Verification ───────────────────────────────────────────────────
+
+message LinkTelegramRequest {
+  string chatId = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+message LinkTelegramResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message UnlinkTelegramRequest {}
+
+message UnlinkTelegramResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message SendTelegramOTPRequest {}
+
+message SendTelegramOTPResponse {
+  bool success = 1;
+  string message = 2;
+  google.protobuf.Duration expiresIn = 3;
+}
+
+message VerifyTelegramOTPRequest {
+  string code = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+message VerifyTelegramOTPResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// ── Phone Registration ──────────────────────────────────────────────────────
+
+message RegisterWithPhoneRequest {
+  string phone = 1 [(buf.validate.field).string.min_len = 1];
+  string telegramChatId = 2;
+  string password = 3 [(buf.validate.field).string.min_len = 8];
+  string firstName = 4 [(buf.validate.field).string.min_len = 1];
+  string lastName = 5;
+}
+
+message RegisterWithPhoneResponse {
+  bool success = 1;
+  string message = 2;
+  string phone = 3;
+  google.protobuf.Duration expiresIn = 4;
+}
+
+message VerifyRegisterOTPRequest {
+  string phone = 1 [(buf.validate.field).string.min_len = 1];
+  string code = 2 [(buf.validate.field).string.min_len = 1];
+}
+
+message VerifyRegisterOTPResponse {
+  UserProfile user = 1;
+  TokenPair tokens = 2;
+  string message = 3;
+}
+
+// ── Wallet ──────────────────────────────────────────────────────────────────
+
+message GetWalletBalanceRequest {}
+
+message WalletAccount {
+  string currency = 1;
+  double balance = 2;
+  double pending = 3;
+}
+
+message GetWalletBalanceResponse {
+  repeated WalletAccount wallets = 1;
+}
+
+// ── Google One Tap ──────────────────────────────────────────────────────────
+
+message GoogleOneTapRequest {
+  string credential = 1 [(buf.validate.field).string.min_len = 1];
+}
+
+// ── Audit Logs ──────────────────────────────────────────────────────────────
+
+message AuditLogEntry {
+  string id = 1;
+  string userId = 2;
+  string action = 3;
+  string ipAddress = 4;
+  string userAgent = 5;
+  string details = 6;
+  google.protobuf.Timestamp createdAt = 7;
+}
+
+message ListAuditLogsRequest {
+  int32 pageSize = 1 [(buf.validate.field).int32 = {gte: 0, lte: 100}];
+  string cursor = 2;
+  string userId = 3;   // filter by user
+  string action = 4;   // filter by action type
+}
+
+message ListAuditLogsResponse {
+  repeated AuditLogEntry logs = 1;
+  int32 totalCount = 2;
+  string nextCursor = 3;
+  bool hasMore = 4;
+}
+
+// ── Health ──────────────────────────────────────────────────────────────────
+
+message GetHealthRequest {}
+
+message GetHealthResponse {
+  bool healthy = 1;
+  string version = 2;
+  string uptime = 3;
+}

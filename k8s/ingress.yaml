@@ -1,0 +1,82 @@
+# ── Ingress (nginx-ingress with gRPC + WebSocket support) ──────
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: server
+  namespace: micro-pos
+  labels:
+    app.kubernetes.io/name: server
+    app.kubernetes.io/part-of: micro-pos
+  annotations:
+    # ── TLS ────────────────────────────────────────────────────
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+
+    # ── gRPC backend protocol ─────────────────────────────────
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+
+    # ── Timeouts (long for streaming RPCs) ────────────────────
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+
+    # ── Body size (for KHQR payloads) ─────────────────────────
+    nginx.ingress.kubernetes.io/proxy-body-size: "4m"
+
+    # ── CORS (handled by Tonic, but set headers for preflight) ─
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "Content-Type, Authorization, x-grpc-web, grpc-timeout, x-user-agent, x-request-id"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.example.com
+      secretName: api-tls
+  rules:
+    - host: api.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: server
+                port:
+                  name: grpc
+---
+# ── WebSocket Ingress (separate for HTTP upgrade support) ──────
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: server-ws
+  namespace: micro-pos
+  labels:
+    app.kubernetes.io/name: server
+    app.kubernetes.io/part-of: micro-pos
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+
+    # ── WebSocket support ─────────────────────────────────────
+    nginx.ingress.kubernetes.io/websocket-services: "server"
+    nginx.ingress.kubernetes.io/proxy-http-version: "1.1"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection "upgrade";
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - ws.example.com
+      secretName: ws-tls
+  rules:
+    - host: ws.example.com
+      http:
+        paths:
+          - path: /ws
+            pathType: Prefix
+            backend:
+              service:
+                name: server
+                port:
+                  name: websocket

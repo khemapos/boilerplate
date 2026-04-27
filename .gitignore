@@ -1,0 +1,47 @@
+# ── Rust ─────────────────────────────────────────────────────────────────────
+/target/
+**/*.rs.bk
+*.pdb
+
+# Keep Cargo.lock for binary projects (reproducible builds)
+# Cargo.lock
+
+# ── Environment ──────────────────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# ── Generated code (rebuild from .proto) ─────────────────────────────────────
+generated/
+web/src/gen/
+
+# ── Node / Web frontend ─────────────────────────────────────────────────────
+web/
+node_modules/
+.next/
+dist/
+*.tsbuildinfo
+
+# ── IDE / Editors ────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ── OS files ─────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Docker ───────────────────────────────────────────────────────────────────
+*.tar
+docker-compose.override.yml
+
+# ── Logs & Debug ─────────────────────────────────────────────────────────────
+*.log
+*.prof
+*.trace
+
+# ── Ruby test artifacts ──────────────────────────────────────────────────────
+.ruby-lsp/

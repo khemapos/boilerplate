@@ -1,0 +1,27 @@
+# ── Service ─────────────────────────────────────────────────────
+apiVersion: v1
+kind: Service
+metadata:
+  name: server
+  namespace: micro-pos
+  labels:
+    app.kubernetes.io/name: server
+    app.kubernetes.io/part-of: micro-pos
+    app.kubernetes.io/component: api
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: server
+  ports:
+    - name: grpc
+      port: 50050
+      targetPort: grpc
+      protocol: TCP
+    - name: metrics
+      port: 9090
+      targetPort: metrics
+      protocol: TCP
+    - name: websocket
+      port: 9091
+      targetPort: websocket
+      protocol: TCP

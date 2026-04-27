@@ -1,0 +1,46 @@
+# ── ServiceAccount ──────────────────────────────────────────────
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: server
+  namespace: micro-pos
+  labels:
+    app.kubernetes.io/name: server
+    app.kubernetes.io/part-of: micro-pos
+---
+# ── PodDisruptionBudget ─────────────────────────────────────────
+# Ensures at least 1 pod is always available during voluntary disruptions
+# (node drain, cluster upgrade, etc.)
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: server
+  namespace: micro-pos
+  labels:
+    app.kubernetes.io/name: server
+    app.kubernetes.io/part-of: micro-pos
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: server
+---
+# ── ServiceMonitor (Prometheus Operator) ────────────────────────
+# If you're using kube-prometheus-stack, this auto-discovers the
+# server's /metrics endpoint.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: server
+  namespace: micro-pos
+  labels:
+    app.kubernetes.io/name: server
+    app.kubernetes.io/part-of: micro-pos
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: server
+  endpoints:
+    - port: metrics
+      interval: 15s
+      path: /metrics

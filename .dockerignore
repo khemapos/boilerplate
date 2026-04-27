@@ -1,0 +1,13 @@
+target/
+.git/
+.github/
+.agent/
+.ruby-lsp/
+scripts/
+web/
+*.md
+.env
+.env.*
+!.env.example
+docker-compose.yml
+.gitignore

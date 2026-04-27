@@ -1,0 +1,31 @@
+// Copyright 2023 Buf Technologies, Inc.
+// Vendored from https://github.com/bufbuild/protovalidate
+
+syntax = "proto3";
+
+package buf.validate;
+
+// Constraint represents a CEL validation expression.
+message Constraint {
+  // A unique identifier for the constraint.
+  string id = 1;
+  // A human-readable message for the constraint violation.
+  string message = 2;
+  // A CEL expression that evaluates to true if the constraint is satisfied.
+  string expression = 3;
+}
+
+// Violations is a collection of constraint violations.
+message Violations {
+  repeated Violation violations = 1;
+}
+
+// Violation represents a single constraint violation.
+message Violation {
+  // The field path that caused the violation.
+  string field_path = 1;
+  // The constraint that was violated.
+  string constraint_id = 2;
+  // A human-readable message describing the violation.
+  string message = 3;
+}

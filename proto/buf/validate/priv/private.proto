@@ -1,0 +1,18 @@
+// Copyright 2023 Buf Technologies, Inc.
+// Vendored from https://github.com/bufbuild/protovalidate
+
+syntax = "proto3";
+
+package buf.validate.priv;
+
+import "buf/validate/expression.proto";
+import "google/protobuf/descriptor.proto";
+
+// Internal field-level constraints used by protovalidate.
+extend google.protobuf.FieldOptions {
+  optional FieldConstraints field = 1160;
+}
+
+message FieldConstraints {
+  repeated buf.validate.Constraint cel = 1;
+}

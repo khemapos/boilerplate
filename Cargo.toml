@@ -1,0 +1,78 @@
+[package]
+name = "rust_grpc"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "server"
+path = "main.rs"
+
+[dependencies]
+tonic = { version = "0.12", features = ["tls"] }
+tonic-web = "0.12"
+tonic-reflection = "0.12"
+tower-http = { version = "0.5", features = ["cors"] }
+http = "1"
+prost = "0.13"
+prost-types = "0.13"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
+tokio-stream = { version = "0.1", features = ["sync", "net"] }
+sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "postgres", "chrono", "json"] }
+serde = { version = "1", features = ["derive"] }
+chrono = { version = "0.4", features = ["serde"] }
+dotenvy = "0.15"
+ulid = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "=0.3.19", features = ["env-filter", "json"] }
+futures-util = "0.3"
+
+# Auth
+argon2 = "0.5"
+jsonwebtoken = "9"
+totp-rs = { version = "5", features = ["gen_secret", "otpauth"] }
+rand = "0.9"
+base64 = "0.22"
+base32 = "0.5"
+sha2 = "0.10"
+hmac = "0.12"
+sha1 = "0.10"
+hex = "0.4"
+md5 = "0.7"
+
+# External services
+reqwest = { version = "0.12", features = ["json"] }
+dashmap = "6"
+parking_lot = "0.12"
+serde_json = "1"
+
+# Middleware / Observability
+uuid = { version = "1", features = ["v4"] }
+tower = "0.5"
+tonic-health = "0.12"
+async-trait = "0.1"
+prometheus = "0.13"
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+socket2 = "0.5"
+tokio-tungstenite = "0.24"
+opentelemetry = { version = "0.28", optional = true }
+opentelemetry_sdk = { version = "0.28", features = ["rt-tokio"], optional = true }
+opentelemetry-otlp = { version = "0.28", features = ["grpc-tonic"], optional = true }
+tracing-opentelemetry = { version = "0.29", optional = true }
+redis = { version = "0.27", features = ["tokio-comp", "aio"], optional = true }
+
+[features]
+default = []
+otel = ["opentelemetry", "opentelemetry_sdk", "opentelemetry-otlp", "tracing-opentelemetry"]
+redis = ["dep:redis"]
+
+[build-dependencies]
+tonic-build = "0.12"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
