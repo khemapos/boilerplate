@@ -10,7 +10,7 @@ path = "main.rs"
 [dependencies]
 tonic = { version = "0.12", features = ["tls"] }
 tonic-web = "0.12"
-tonic-reflection = "0.12"
+tonic-reflection = "0.14"
 tower-http = { version = "0.5", features = ["cors"] }
 http = "1"
 prost = "0.13"
